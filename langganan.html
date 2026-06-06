@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Manajemen Langganan - LEODRA</title>
+    
+    <!-- FIX: Script Anti-Error ResizeObserver -->
+    <script>
+      const _originalError = console.error;
+      console.error = (...args) => {
+        if (/ResizeObserver loop/.test(args[0])) return;
+        _originalError.apply(console, args);
+      };
+      window.addEventListener('error', e => {
+        if (e.message === 'ResizeObserver loop limit exceeded') {
+          e.stopImmediatePropagation();
+        }
+      });
+    </script>
+
+    <!-- Memuat Tailwind CSS -->
+        <!-- Fix Console Warnings -->
+    <script>
+      const _originalWarn = console.warn;
+      console.warn = (...args) => {
+        if (typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com should not be used in production')) return;
+        if (typeof args[0] === 'string' && args[0].includes('icon name was not found')) return;
+        _originalWarn.apply(console, args);
+      };
+      const _originalError2 = console.error;
+      console.error = (...args) => {
+        if (typeof args[0] === 'string' && args[0].includes('icon name was not found')) return;
+        if (typeof args[0] === 'string' && args[0].includes('ResizeObserver loop')) return;
+        _originalError2.apply(console, args);
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+
+    <!-- jsPDF & AutoTable -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Merriweather:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Gaya Global & Font Khusus Header */
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc; 
+            color: #334155; 
+            margin: 0;
+            padding: 0;
+        }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 0; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-merriweather { font-family: 'Merriweather', serif; }
+
+        @media screen and (min-width: 1280px) { body { zoom: 0.8; } }
+        
+        main { margin-top: 6rem !important; }
+        @media screen and (min-width: 768px) { main { margin-top: 7rem !important; } }
+        
+        #desktop-sidebar { 
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            overflow-x: hidden; 
+            white-space: nowrap; 
+        }
+        #desktop-sidebar.is-collapsed { width: 5.5rem; }
+        #desktop-sidebar.is-collapsed:hover { width: 16rem; box-shadow: 4px 0 24px rgba(0,0,0,0.08); }
+        
+        #desktop-sidebar.is-collapsed:not(:hover) a.flex,
+        #desktop-sidebar.is-collapsed:not(:hover) button.flex {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            justify-content: center !important;
+        }
+
+        .sidebar-text { 
+            transition: opacity 0.2s, max-width 0.3s; 
+            max-width: 200px; 
+            overflow: hidden; 
+            display: inline-block;
+            vertical-align: middle;
+        }
+        #desktop-sidebar.is-collapsed:not(:hover) .sidebar-text { opacity: 0; max-width: 0; }
+        #desktop-sidebar.is-collapsed:not(:hover) .sidebar-icon-margin { margin-right: 0; }
+        .sidebar-icon-margin { transition: margin-right 0.3s; margin-right: 0.75rem; }
+        
+        #toggle-sidebar-btn { transition: transform 0.3s; }
+        #desktop-sidebar.is-collapsed:not(:hover) #toggle-sidebar-btn { transform: rotate(180deg); }
+        
+        #main-wrapper { transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ▼▼▼ HEADER UTAMA LEODRA ▼▼▼ -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-gray-200 fixed top-0 w-full z-50 transition-[opacity,transform] duration-300 ease-out h-20 md:h-24">
+        <div class="w-full h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+            
+            <!-- 1. LOGO (KIRI) -->
+            <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                <span class="font-light text-xl md:text-2xl tracking-widest text-black font-merriweather">LEODRA</span>
+            </div>
+
+            <!-- 2. INDIKATOR WAKTU & TANGGAL (TENGAH) -->
+            <div class="flex-1 flex flex-col justify-center items-center px-1 overflow-hidden">
+                <span id="headerRealTimeClock" class="text-red-600 font-medium text-[11px] sm:text-[12px] md:text-sm tracking-wide leading-none whitespace-nowrap mb-0.5" style="font-family: 'Inter', sans-serif;">
+                    --:--:--
+                </span>
+                <span id="headerRealTimeDate" class="text-black font-light text-[9px] sm:text-[10px] md:text-xs tracking-wide leading-none whitespace-nowrap truncate max-w-full" style="font-family: 'Inter', sans-serif;">
+                    -- -- ----
+                </span>
+            </div>
+
+            <!-- 3. AREA KANAN (USER & MENU MOBILE) -->
+            <div class="flex items-center justify-end gap-2 md:gap-4 flex-shrink-0 min-w-[60px]">
+                <div class="hidden md:flex items-center gap-4">
+                    <div class="text-right">
+                        <p id="desktop-user-info" class="text-sm font-light tracking-wide text-gray-900 leading-tight font-merriweather">Loading...</p>
+                        <div class="flex items-center justify-end gap-1.5 mt-1">
+                            <div class="w-1.5 h-1.5 rounded-none bg-green-500 animate-pulse"></div>
+                            <span class="text-[10px] text-green-600 font-bold tracking-wider uppercase">Online</span>
+                        </div>
+                    </div>
+                    <img id="desktop-user-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Profil User" class="w-10 h-10 rounded-full object-cover border border-gray-200 shadow-sm flex-shrink-0">
+                </div>
+                
+                <button onclick="toggleMenu()" id="mobile-menu-btn" class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-none transition-colors relative w-10 h-10 flex items-center justify-center overflow-hidden" aria-label="Toggle Menu">
+                    <span id="icon-menu" class="absolute transition-[opacity,transform] duration-300 ease-out transform scale-100 rotate-0 opacity-100 flex items-center justify-center w-full h-full">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </span>
+                    <span id="icon-close" class="absolute transition-[opacity,transform] duration-300 ease-out transform scale-0 -rotate-90 opacity-0 flex items-center justify-center w-full h-full text-rose-600">
+                        <i data-lucide="x" class="w-7 h-7"></i>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ▼▼▼ MENU MOBILE ▼▼▼ -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white/90 backdrop-blur-md z-[40] transform translate-x-full transition-transform duration-400 ease-in-out md:hidden flex flex-col pt-20 pb-4 overflow-y-auto">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center gap-3 flex-shrink-0">
+            <img id="mobile-user-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Profil User" class="w-11 h-11 rounded-full object-cover border border-slate-200 shadow-sm flex-shrink-0">
+            <div class="overflow-hidden w-full">
+                <p id="mobile-user-name" class="text-[14px] font-sans font-bold text-slate-900 leading-tight tracking-wide truncate">Guest</p>
+                <p id="mobile-user-email" class="text-[11px] font-sans text-slate-500 font-medium tracking-wide truncate mt-0.5">Belum login</p>
+                <div class="flex items-center gap-1.5 mt-1">
+                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="text-[8px] text-emerald-600 font-bold uppercase tracking-wider">Online</span>
+                    <span class="text-slate-300 mx-1 text-[8px]">•</span>
+                    <span id="mobile-user-time" class="text-[8px] text-slate-400 font-mono uppercase tracking-wider">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto px-6 py-2 flex flex-col w-full">
+            <ul class="flex flex-col w-full text-left">
+                <li class="border-b border-slate-100"><a href="index.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Home</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="login.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Login</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="beranda.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Beranda</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="berandatrader.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Beranda Trader</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="berandaanalis.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Beranda Analis</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="edukasisystem.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Education for System</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="topanalisdantrader.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Top Analis Dan Trader</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="investasi.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Investasi</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-slate-100"><a href="backtest.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Backtest</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+                <li class="border-b border-black"><a href="langganan.html" class="flex items-center justify-between py-2.5 text-[13px] text-black font-bold transition-colors"><span>Langganan</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-black"></i></a></li>
+                <li class="border-b border-slate-100"><a href="pengaturan.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors"><span>Pengaturan</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-300"></i></a></li>
+            </ul>
+        </div>
+
+        <div class="px-6 mt-4 pb-2 flex-shrink-0">
+            <button onclick="logout()" class="w-full py-3 text-black bg-slate-100 hover:bg-slate-200 transition-colors text-[13px] font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm">
+                Keluar Sesi
+            </button>
+        </div>
+    </div>
+
+    <!-- ▼▼▼ SIDEBAR DESKTOP ▼▼▼ -->
+    <aside id="desktop-sidebar" class="fixed left-0 top-24 bottom-0 w-64 bg-white border-r border-slate-200 z-40 hidden md:flex flex-col py-4 group">
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <div class="flex items-center justify-between px-2 mb-4">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest sidebar-text">Menu Navigasi</p>
+                <button onclick="toggleSidebarCollapse()" id="toggle-sidebar-btn" class="p-1 rounded-none text-slate-400 hover:text-[#14213d] hover:bg-slate-100 transition-colors">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <a href="index.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="home" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Home</span></a>
+            <a href="login.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="log-in" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Login</span></a>
+            <a href="beranda.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="globe" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Beranda</span></a>
+            <a href="berandatrader.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="layout-dashboard" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Beranda Trader</span></a>
+            <a href="berandaanalis.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="activity" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Beranda Analis</span></a>
+            <a href="edukasisystem.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="graduation-cap" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Education for System</span></a>
+            <a href="topanalisdantrader.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="award" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Top Analis Dan Trader</span></a>
+            <a href="investasi.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="trending-up" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Investasi</span></a>
+            <a href="backtest.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out"><i data-lucide="history" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Backtest</span></a>
+            
+            <a href="langganan.html" class="flex items-center px-4 py-2 text-[14px] font-medium rounded-none bg-[#14213d] text-white shadow-md shadow-slate-200 transition-[opacity,transform] duration-300 ease-out mt-2"><i data-lucide="credit-card" class="w-[18px] h-[18px] text-white flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Langganan</span></a>
+            <a href="pengaturan.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-[opacity,transform] duration-300 ease-out mt-2"><i data-lucide="settings" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Pengaturan</span></a>
+        </nav>
+        
+        <div class="px-4 pb-2 mt-auto">
+            <div class="h-px bg-slate-100 w-full mb-3"></div>
+            <button onclick="logout()" class="w-full flex items-center px-4 py-2.5 text-[14px] font-medium rounded-none text-rose-600 hover:bg-rose-50 transition-[opacity,transform] duration-300 ease-out mb-3"><i data-lucide="log-out" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i><span class="sidebar-text">Logout</span></button>
+            <p class="text-[10px] text-slate-400 font-medium text-center w-full sidebar-text">© 2026 LEODRA</p>
+        </div>
+    </aside>
+
+    <!-- ▼▼▼ WRAPPER KONTEN UTAMA ▼▼▼ -->
+    <div id="main-wrapper" class="md:ml-64 w-full md:w-[calc(100%-16rem)] flex-grow flex flex-col transition-[opacity,transform] duration-300 ease-out relative">
+        <main class="flex-grow max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full mb-10">
+            
+            <div class="text-center max-w-2xl mx-auto mb-8 mt-2 md:mt-4">
+                <h1 class="text-base md:text-lg font-merriweather font-light text-black uppercase tracking-[0.25em]">Pusat Layanan & Tagihan</h1>
+                <div class="w-10 h-[1px] bg-slate-300 mx-auto mt-4 mb-4"></div>
+                <p class="text-xs md:text-sm text-gray-500">
+                    Kontrol penuh atas status akun, riwayat pembayaran invois, dan peningkatan paket berlangganan Anda.
+                </p>
+            </div>
+
+            <!-- 1. STATUS LANGGANAN SAAT INI (Diperkecil & Kompak) -->
+            <div class="bg-white border border-gray-200 p-4 md:p-5 rounded-xl mb-6 shadow-sm relative overflow-hidden group transition-[opacity,transform] duration-300 ease-out hover:shadow-md">
+                <!-- Aksen Background Halus -->
+                <div class="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-blue-50 to-emerald-50 rounded-full blur-2xl -z-0 translate-x-1/3 -translate-y-1/3 opacity-60"></div>
+                
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
+                    <!-- Sisi Kiri: Profil & Status -->
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <img id="pro-trader-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Profil User" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover border border-white shadow flex-shrink-0">
+                            <div class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-[1.5px] border-white rounded-full"></div>
+                        </div>
+                        <div>
+                            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Lisensi Aktif</p>
+                            <div class="flex items-center gap-2.5">
+                                <h2 id="active-plan-name" class="text-lg md:text-xl font-bold text-[#0f172a] tracking-tight">Business</h2>
+                                <span class="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[8px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest flex items-center gap-1 shadow-sm mt-0.5">
+                                    <span class="w-1 h-1 bg-emerald-500 rounded-full animate-pulse"></span> Active
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sisi Kanan: Metrik Data -->
+                    <div class="grid grid-cols-2 gap-3 w-full lg:w-auto">
+                        <!-- Kotak 1: Berlaku Hingga -->
+                        <div class="bg-slate-50 border border-slate-100 p-3 rounded-lg flex flex-col justify-center">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <i data-lucide="calendar" class="w-3 h-3 text-slate-400"></i>
+                                <p class="text-[8px] lg:text-xs font-bold text-slate-500 uppercase tracking-widest">Berlaku Hingga</p>
+                            </div>
+                            <p id="active-plan-expiry" class="text-xs font-mono font-bold text-slate-800">15 April 2026</p>
+                        </div>
+                        
+                        <!-- Kotak 2: Sisa Waktu -->
+                        <div class="bg-emerald-50/50 border border-emerald-100 p-3 rounded-lg flex flex-col justify-center">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <i data-lucide="clock" class="w-3 h-3 text-emerald-500"></i>
+                                <p class="text-[8px] lg:text-xs font-bold text-emerald-600/80 uppercase tracking-widest">Sisa Waktu</p>
+                            </div>
+                            <p id="active-plan-days" class="text-xs font-mono font-bold text-emerald-700">30 Hari</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. TABEL DATA RIWAYAT INVOIS & TAGIHAN (Didesain Ulang Menjadi Rapi) -->
+            <div class="bg-white border border-gray-200 rounded-xl mb-12 shadow-sm overflow-hidden">
+                <!-- Header Tabel -->
+                <div class="p-4 md:p-5 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50/30">
+                    <div>
+                        <h2 class="text-base font-bold text-[#0f172a] flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center">
+                                <i data-lucide="receipt" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-600"></i>
+                            </div>
+                            Riwayat Pembayaran (Invois)
+                        </h2>
+                        <p class="text-[10px] text-slate-500 mt-1 ml-9">Transparansi penuh riwayat transaksi langganan Anda.</p>
+                    </div>
+                    <button id="btn-download-all" onclick="downloadAllInvoices()" class="text-[10px] font-bold text-[#14213d] hover:bg-slate-100 px-4 py-2 rounded-lg transition-colors flex items-center gap-2 border border-slate-200 shadow-sm">
+                        <i data-lucide="download-cloud" class="w-3.5 h-3.5 lg:w-5 lg:h-5"></i> Unduh Semua
+                    </button>
+                </div>
+                
+                <!-- Kontainer Tabel -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left whitespace-nowrap text-xs min-w-[900px]">
+                        <thead class="bg-slate-50 border-b border-slate-100">
+                            <tr>
+                                <th class="py-3 px-5 text-[9px] uppercase tracking-widest text-slate-400 font-bold w-16">No.</th>
+                                <th class="py-3 px-5 text-[9px] uppercase tracking-widest text-slate-400 font-bold">Detail Invois</th>
+                                <th class="py-3 px-5 text-[9px] uppercase tracking-widest text-slate-400 font-bold">Periode Lisensi</th>
+                                <th class="py-3 px-5 text-[9px] uppercase tracking-widest text-slate-400 font-bold">Paket</th>
+                                <th class="py-3 px-5 text-[9px] uppercase tracking-widest text-slate-400 font-bold text-center">Status</th>
+                                <th class="py-3 px-5 text-[9px] uppercase tracking-widest text-slate-400 font-bold text-right">Nominal</th>
+                                <th class="py-3 px-5 text-[9px] uppercase tracking-widest text-slate-400 font-bold text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoices-tbody" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Dimuat dinamis oleh Javascript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. PILIHAN PAKET & UPGRADE -->
+            <div class="mb-8 text-center">
+                <h2 class="text-xl md:text-3xl font-sans font-semibold text-[#000000] tracking-tight mb-2">Pilih paket yang tepat untuk Anda.</h2>
+                <p class="text-sm text-gray-500 font-medium">Tingkatkan performa trading dengan analitik tingkat lanjut.</p>
+            </div>
+
+            <!-- Cards Paket -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 max-w-md md:max-w-3xl lg:max-w-[85rem] mx-auto mb-16 lg:items-stretch items-center w-full px-4 lg:px-8">
+                
+                <!-- Paket Basic -->
+                <div class="bg-slate-50 rounded-xl p-5 lg:p-6 border border-slate-200 flex flex-col transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 hover:border-slate-300 relative overflow-hidden group lg:h-full">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-1.5">Basic</h3>
+                    <p class="text-slate-500 text-[9px] lg:text-sm leading-relaxed mb-5 h-10 lg:h-16 pr-2">Fundamental toolset untuk pemula. Pelajari dinamika pasar dengan analitik esensial dan kelola risiko secara terukur.</p>
+                    <div class="mb-5">
+                        <span class="text-2xl lg:text-4xl font-bold tracking-tight text-slate-800">Rp 0</span>
+                        <span class="text-slate-500 font-medium text-[9px] lg:text-sm">/bln</span>
+                    </div>
+                    
+                    <button class="w-full py-3 px-4 bg-slate-200/60 text-slate-400 rounded-lg font-bold text-[9px] tracking-widest uppercase cursor-not-allowed mb-6 transition-colors">
+                        Paket Saat Ini
+                    </button>
+
+                    <div class="flex-1">
+                        <p class="text-[8px] lg:text-xs font-bold text-slate-800 tracking-widest uppercase mb-3 opacity-80 group-hover:text-black transition-colors duration-300">Fitur Termasuk:</p>
+                                                <ul class="space-y-2.5">
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Batas Harian.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Maksimal 5 eksekusi transaksi harian untuk rencana trading baru Anda.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Sinkron.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Web dan ponsel Anda, menyatu tanpa jeda.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Koneksi instan.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Pasar bergerak, Anda langsung tahu.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Bebas bergerak.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Rencanakan di meja. Pantau dari saku.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Perisai pintar.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Pengunci rugi otomatis. Dana Anda selalu aman.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Jurnal yang indah.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Tinggalkan tabel kuno. Catat emosi trading Anda semudah mengirim pesan.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Profit murni.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Tanpa kejutan. Semua biaya tersembunyi dihitung otomatis sebelum Anda memulai.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Bola salju.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Target dan modal membesar sendiri, mengikuti pertumbuhan Anda secara otomatis.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Transparan.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Ungkap kualitas asli strategi Anda ke akar-akarnya. Tanpa ada yang ditutupi.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Melihat masa depan.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Kalkulator pintar. Proyeksikan kekayaan Anda hingga 10 tahun ke depan.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Kurva hidup.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Bukan sekadar angka. Lacak detak pergerakan saldo Anda dalam satu grafik.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Disiplin otomatis.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Batas harian tercapai? Sistem mengerem paksa emosi Anda di semua layar.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Satu ruang.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Akun riil dan prop-firm Anda. Kini tertata sempurna di satu tempat.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Tumbuh dalam diam.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Sistem investasi otomatis. Profit Anda menggandakan dirinya, bahkan saat Anda tidur.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-600 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-slate-400 shrink-0 mt-0.5 group-hover:text-slate-600 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-800">Berkelas.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Ekspor PDF yang elegan. Pikat investor besar, langsung dari genggaman Anda.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Paket Business (Aktif) -->
+                <div class="bg-gradient-to-b from-slate-900 to-black rounded-xl p-5 lg:p-6 lg:pt-8 border border-slate-800 flex flex-col relative transition-all duration-500 shadow-2xl z-10 hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:border-slate-600 group lg:h-full">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-xl pointer-events-none"></div>
+                    <div class="flex justify-between items-start mb-1 mt-2 relative z-10">
+                        <h3 class="text-lg font-semibold text-white">Business</h3>
+                    </div>
+                    <p class="text-slate-400 text-[9px] lg:text-sm leading-relaxed mb-5 h-10 lg:h-16 pr-2 relative z-10">Performa tanpa batas. Dirancang khusus untuk trader profesional yang membutuhkan akurasi tinggi dan analitik multi-dimensi.</p>
+                    <div class="mb-5 relative z-10">
+                        <span class="text-2xl lg:text-4xl font-bold tracking-tight text-white group-hover:text-blue-50 transition-colors duration-300">Rp 49.000</span>
+                        <span class="text-slate-400 font-medium text-[9px] lg:text-sm">/bln</span>
+                    </div>
+                    
+                    <button onclick="openPaymentModal('business')" class="w-full py-3 px-4 bg-white text-slate-900 hover:bg-gray-100 rounded-lg font-bold text-[9px] tracking-widest uppercase transition-transform active:scale-95 mb-6 shadow-[0_0_15px_rgba(255,255,255,0.1)] relative z-10 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                        Perpanjang Paket
+                    </button>
+
+                    <div class="flex-1 relative z-10">
+                        <p class="text-[8px] lg:text-xs font-bold text-slate-300 tracking-widest uppercase mb-3 opacity-80 group-hover:text-white transition-colors duration-300">Fitur Termasuk:</p>
+                        <ul class="space-y-2.5">
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Eksekusi Tanpa Batas.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Kebebasan penuh. Eksekusi tak terbatas di seluruh tabel rencana trading.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Sinkron.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Web dan ponsel Anda, menyatu tanpa jeda.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Koneksi instan.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Pasar bergerak, Anda langsung tahu.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Bebas bergerak.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Rencanakan di meja. Pantau dari saku.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Perisai pintar.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Pengunci rugi otomatis. Dana Anda selalu aman.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Jurnal yang indah.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Tinggalkan tabel kuno. Catat emosi trading Anda semudah mengirim pesan.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Profit murni.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Tanpa kejutan. Semua biaya tersembunyi dihitung otomatis sebelum Anda memulai.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Bola salju.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Target dan modal membesar sendiri, mengikuti pertumbuhan Anda secara otomatis.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Transparan.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Ungkap kualitas asli strategi Anda ke akar-akarnya. Tanpa ada yang ditutupi.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Melihat masa depan.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Kalkulator pintar. Proyeksikan kekayaan Anda hingga 10 tahun ke depan.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Kurva hidup.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Bukan sekadar angka. Lacak detak pergerakan saldo Anda dalam satu grafik.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Disiplin otomatis.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Batas harian tercapai? Sistem mengerem paksa emosi Anda di semua layar.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Satu ruang.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Akun riil dan prop-firm Anda. Kini tertata sempurna di satu tempat.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Tumbuh dalam diam.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Sistem investasi otomatis. Profit Anda menggandakan dirinya, bahkan saat Anda tidur.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2.5 lg:gap-4 text-[9px] lg:text-sm text-slate-300 leading-snug">
+                                <i data-lucide="check" class="w-3.5 h-3.5 lg:w-5 lg:h-5 text-blue-400 shrink-0 mt-0.5 group-hover:text-blue-300 transition-colors duration-300"></i>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white">Berkelas.</span>
+                                    <span class="text-[8.5px] lg:text-[13px] opacity-80">Ekspor PDF yang elegan. Pikat investor besar, langsung dari genggaman Anda.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Paket Enterprise (Coming Soon) -->
+                <div class="bg-gradient-to-b from-[#751424] to-[#4a0814] rounded-xl p-5 lg:p-6 border border-[#8a1c2f] flex flex-col justify-center items-center text-center transition-all duration-500 shadow-2xl z-20 group min-h-[400px] lg:h-full">
+                    <div class="w-12 h-12 rounded-full bg-rose-500/20 flex items-center justify-center mb-4">
+                        <i data-lucide="lock" class="w-6 h-6 text-rose-300"></i>
+                    </div>
+                    <h3 class="text-lg lg:text-2xl font-semibold text-white mb-2">Enterprise</h3>
+                    <p class="text-rose-200/70 text-[9px] lg:text-sm leading-relaxed max-w-[200px] lg:max-w-md">
+                        Segera Hadir.<br>
+                        Infrastruktur tingkat institusi dengan skalabilitas absolut untuk manajer aset.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="max-w-4xl mx-auto mb-12">
+                <h2 class="text-lg font-bold text-[#0f172a] mb-5 text-center border-b border-slate-200 pb-3">Pertanyaan Umum</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                        <h3 class="font-bold text-slate-800 text-xs mb-1.5">Apakah saya bisa membatalkan kapan saja?</h3>
+                        <p class="text-slate-500 text-[11px] leading-relaxed">Ya, Anda dapat membatalkan auto-renewal kapan saja. Paket Anda akan tetap aktif hingga akhir periode tagihan yang sudah dibayar.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                        <h3 class="font-bold text-slate-800 text-xs mb-1.5">Metode pembayaran apa yang tersedia?</h3>
+                        <p class="text-slate-500 text-[11px] leading-relaxed">Kami memproses pembayaran secara otomatis melalui Transfer Bank (VA), Kartu Kredit, maupun dompet digital yang didukung sistem payment gateway.</p>
+                    </div>
+                </div>
+            </div>
+
+            
+
+        </main>
+
+        <!-- ▼▼▼ FOOTER PROFESIONAL ▼▼▼ -->
+        <footer class="bg-[#0b1120] text-slate-400 mt-auto w-full border-t border-slate-800 relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 mb-10">
+                    <div class="col-span-1 sm:col-span-2 md:col-span-6 lg:col-span-5 text-center sm:text-left">
+                        <span class="font-light text-xl md:text-2xl tracking-widest text-white font-merriweather block mb-3 md:mb-4">LEODRA</span>
+                        <p class="text-xs leading-relaxed text-justify sm:text-left">
+                            Platform manajemen risiko dan analitik trading profesional. <br class="hidden lg:block mb-2">
+                            <strong class="text-slate-200">Keunggulan Eksklusif:</strong> Integrasi otomatis Backtest berbasis Excel (TF), presisi kustomisasi Take Profit/Risk Ratio dinamis, serta analitik probabilitas performa mendalam.
+                        </p>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-4 lg:col-span-5 flex flex-col items-center sm:items-start md:pl-8 lg:pl-16 w-full">
+                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-slate-500 mb-4 border-b border-slate-800 pb-2 w-full max-w-[200px] text-center sm:text-left">Menu Navigasi</h4>
+                        <div class="grid grid-cols-2 gap-x-4 md:gap-x-8 gap-y-3 text-[11px] font-bold tracking-wider uppercase text-slate-400 w-full max-w-[280px]">
+                            <a href="index.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Home</a>
+                            <a href="login.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Login</a>
+                            <a href="beranda.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda</a>
+                            <a href="berandatrader.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda Trader</a>
+                            <a href="berandaanalis.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda Analis</a>
+                            <a href="edukasisystem.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Education for System</a>
+                            <a href="topanalisdantrader.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Top Analis Dan Trader</a>
+                            <a href="investasi.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Investasi</a>
+                            <a href="backtest.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Backtest</a>
+                            <a href="langganan.html" class="text-white flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-white"></i> <span class="border-b border-white pb-0.5">Langganan</span></a>
+                            <a href="pengaturan.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Pengaturan</a>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 lg:col-span-2 flex flex-col items-center sm:items-start md:items-end w-full">
+                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-slate-500 mb-4 border-b border-slate-800 pb-2 w-full max-w-[150px] md:max-w-[120px] text-center sm:text-left md:text-right">Terhubung</h4>
+                        <div class="flex flex-row md:flex-col items-center sm:items-start md:items-end gap-4 md:gap-3">
+                            <a href="#" class="flex items-center gap-2 hover:text-white transition-colors group">
+                                <span class="text-[11px] font-bold tracking-wider uppercase hidden md:block">Instagram</span>
+                                <i data-lucide="instagram" class="w-5 h-5 md:w-4 md:h-4 group-hover:scale-110"></i>
+                            </a>
+                            
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Peringatan Risiko & Copyright -->
+                <div class="border-t border-slate-800/80 pt-6 mt-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 lg:gap-4 text-[10px] md:text-[11px] text-slate-500">
+                    <p class="leading-relaxed text-left">
+                        <strong class="text-slate-300 font-semibold">Peringatan Risiko:</strong> Trading pada instrumen keuangan membawa tingkat risiko tinggi. LEODRA adalah platform analitik dan penyedia layanan copytrade mandiri, bukan manajer investasi.
+                    </p>
+                    <p class="shrink-0 text-left lg:text-right">
+                        © 2026 LEODRA Analytics. Hak Cipta Dilindungi.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 1. POP-UP PEMBAYARAN LANGGANAN -->
+    <div id="payment-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 bg-gray-900/70  transition-opacity duration-300 opacity-0">
+        <!-- FIX MOBILE: max-h-[90vh], overflow-y-auto, serta padding & margin dioptimalkan agar compact -->
+        <div class="apple-content bg-white w-full max-w-3xl lg:max-w-5xl xl:max-w-[75rem] rounded-none shadow-2xl relative transform translate-y-6 opacity-0 transition-[opacity,transform] duration-300 ease-out flex flex-col md:flex-row overflow-hidden max-h-[90vh]" id="payment-modal-content">
+            
+            <!-- Tombol Close (Dipindah ke luar container utama agar selalu tampil di pojok kanan atas pop-up) -->
+            <button onclick="closePaymentModal()" class="absolute top-3 right-3 md:top-4 md:right-4 w-8 h-8 bg-white border border-slate-200 md:border-none md:bg-gray-50 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-500 transition-colors focus:outline-none shrink-0 z-50 shadow-sm md:shadow-none">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Left Side: Order Summary -->
+            <div class="w-full md:w-1/2 lg:w-7/12 xl:w-2/3 bg-slate-50 p-5 sm:p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-200 overflow-y-auto custom-scrollbar max-h-[90vh]">
+                <h3 class="text-lg md:text-xl lg:text-2xl font-bold text-gray-900 mb-4 md:mb-6">Ringkasan Pesanan</h3>
+                <div class="mb-4 md:mb-6">
+                    <p class="text-[11px] md:text-sm text-gray-500 font-medium">Paket Terpilih</p>
+                    <h4 id="modal-pkg-name" class="text-xl md:text-2xl lg:text-4xl font-bold text-black mt-1">Business</h4>
+                    <p id="modal-pkg-price" class="text-base md:text-lg font-bold text-emerald-600 mt-1 md:mt-2">Rp 49.000</p>
+                </div>
+                <div class="space-y-3 md:space-y-4 mb-2 md:mb-6 flex-1">
+                    <p class="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200 pb-2">Fitur Paket</p>
+                    <ul id="modal-pkg-features" class="space-y-2.5 md:space-y-3 lg:grid lg:grid-cols-2 lg:gap-6 xl:gap-8 lg:space-y-0">
+                        <!-- Dimuat via JS -->
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Right Side: Payment Methods -->
+            <div class="w-full md:w-1/2 lg:w-5/12 xl:w-1/3 bg-white p-5 sm:p-6 md:p-8 flex flex-col relative pt-6 md:pt-8 overflow-y-auto custom-scrollbar max-h-[90vh]">
+                <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-4 md:mb-6">Metode Pembayaran</h3>
+                <div class="space-y-2 md:space-y-3 mb-6">
+                    <label class="flex items-center justify-between p-3 md:p-4 border border-slate-200 rounded-xl cursor-pointer hover:border-black hover:bg-slate-50 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="Virtual Account BCA" class="w-3.5 h-3.5 lg:w-5 lg:h-5 md:w-4 md:h-4 text-black focus:ring-black border-slate-300">
+                            <span class="font-bold text-xs md:text-sm text-slate-800">BCA Virtual Account</span>
+                        </div>
+                    </label>
+                    <label class="flex items-center justify-between p-3 md:p-4 border border-slate-200 rounded-xl cursor-pointer hover:border-black hover:bg-slate-50 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="Virtual Account Mandiri" class="w-3.5 h-3.5 lg:w-5 lg:h-5 md:w-4 md:h-4 text-black focus:ring-black border-slate-300">
+                            <span class="font-bold text-xs md:text-sm text-slate-800">Mandiri Virtual Account</span>
+                        </div>
+                    </label>
+                    <label class="flex items-center justify-between p-3 md:p-4 border border-slate-200 rounded-xl cursor-pointer hover:border-black hover:bg-slate-50 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="payment_method" value="E-Wallet (QRIS)" class="w-3.5 h-3.5 lg:w-5 lg:h-5 md:w-4 md:h-4 text-black focus:ring-black border-slate-300">
+                            <span class="font-bold text-xs md:text-sm text-slate-800">QRIS / E-Wallet</span>
+                        </div>
+                    </label>
+                </div>
+                
+                <div class="mt-auto border-t border-slate-200 pt-4">
+                    <div class="flex justify-between items-center mb-1.5 md:mb-2">
+                        <span class="text-[11px] md:text-xs text-slate-500">Subtotal</span>
+                        <span id="modal-subtotal" class="text-[11px] md:text-xs font-bold text-slate-800">Rp 49.000</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-3 md:mb-4">
+                        <span class="text-[11px] md:text-xs text-slate-500">PPN (11%)</span>
+                        <span id="modal-ppn" class="text-[11px] md:text-xs font-bold text-slate-800">Rp 5.390</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-5 md:mb-6">
+                        <span class="text-xs md:text-sm font-bold text-slate-800">Total Tagihan</span>
+                        <span id="modal-total" class="text-base md:text-lg font-bold text-emerald-600">Rp 54.390</span>
+                    </div>
+                    <button onclick="processSubscriptionPayment()" class="w-full py-3.5 md:py-4 bg-[#14213d] text-white hover:bg-black rounded-xl font-bold text-[10px] md:text-[11px] lg:text-xs tracking-widest uppercase transition-colors shadow-md">
+                        Lanjutkan Pembayaran
+                    </button>
+                    <p class="text-[9px] text-center text-slate-400 mt-3 md:mt-4 leading-relaxed">
+                        Dengan melanjutkan pembayaran, Anda menyetujui <a href="#" onclick="openTncModal(event)" class="text-black font-bold underline">Syarat & Ketentuan</a> LEODRA.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1B. POP-UP INSTRUKSI PEMBAYARAN -->
+    <div id="payment-instruction-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 sm:p-6 bg-gray-900/70  transition-opacity duration-300 opacity-0">
+        <div class="apple-content bg-white w-full max-w-lg rounded-none shadow-2xl relative transform translate-y-6 opacity-0 transition-[opacity,transform] duration-300 ease-out flex flex-col overflow-hidden" id="payment-instruction-content">
+            
+            <!-- Timer Bar -->
+            <div class="bg-amber-50 border-b border-amber-200 p-3 md:p-4 flex items-center justify-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 md:w-5 md:h-5 text-amber-600"></i>
+                <span class="text-[10px] md:text-xs font-medium text-amber-800 uppercase tracking-widest">Selesaikan pembayaran dalam</span>
+                <span id="payment-countdown" class="text-xs md:text-sm font-bold text-amber-900 font-mono">00:10:00</span>
+            </div>
+
+            <div class="bg-slate-50 p-5 md:p-6 border-b border-slate-200 text-center relative">
+                <button onclick="closePaymentInstructionModal()" class="absolute top-4 right-4 w-7 h-7 md:w-8 md:h-8 bg-white hover:bg-gray-100 rounded-none flex items-center justify-center text-gray-500 transition-colors border border-slate-200 focus:outline-none shadow-sm">
+                    <i data-lucide="x" class="w-3.5 h-3.5 md:w-4 md:h-4"></i>
+                </button>
+                <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-1.5">Instruksi Pembayaran</h3>
+                <p id="instr-order-id" class="text-[10px] md:text-xs font-mono text-slate-500 uppercase tracking-widest">Order ID: #INV-</p>
+            </div>
+            
+            <div class="p-5 md:p-6 overflow-y-auto max-h-[60vh] custom-scrollbar">
+                
+                <!-- Total Amount -->
+                <div class="bg-white border border-slate-200 rounded-none p-4 md:p-5 mb-5 shadow-sm flex flex-col items-center justify-center group relative">
+                    <p class="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 text-center">Total Pembayaran</p>
+                    <div class="flex items-center justify-center gap-3 w-full relative">
+                        <p id="instr-total" class="text-2xl md:text-3xl font-bold text-black text-center tracking-tight">Rp 54.390</p>
+                        <button class="text-slate-400 hover:text-black transition-colors" title="Salin Nominal" onclick="copyToClipboard('instr-total', 'Nominal')">
+                            <i data-lucide="copy" class="w-4 h-4 md:w-5 md:h-5"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Details -->
+                <div class="space-y-4 md:space-y-5 mb-6 bg-slate-50 border border-slate-200 p-4 md:p-5 rounded-none">
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-1 md:gap-4 border-b border-slate-200 pb-3 md:pb-4">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Metode</p>
+                        <p id="instr-method-name" class="text-xs md:text-sm font-bold text-slate-900">BCA Virtual Account</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-1 md:gap-4 border-b border-slate-200 pb-3 md:pb-4">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Atas Nama</p>
+                        <p id="instr-account-name" class="text-xs md:text-sm font-bold text-slate-900">PT LEODRA FINANSIAL</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 md:gap-4 pt-1">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">No. Rekening / VA</p>
+                        <div class="flex items-center gap-3 bg-white border border-slate-300 px-3 md:px-4 py-2 md:py-2.5 rounded-none">
+                            <p id="instr-account-num" class="text-sm md:text-base font-mono font-bold text-black tracking-wider">8273 6619 2201</p>
+                            <button class="text-slate-400 hover:text-black transition-colors" title="Salin VA" onclick="copyToClipboard('instr-account-num', 'Nomor Rekening')">
+                                <i data-lucide="copy" class="w-4 h-4 md:w-5 md:h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cara Pembayaran Accordion -->
+                <div class="mb-6">
+                    <h4 class="text-xs md:text-sm font-bold text-slate-800 mb-3 border-b border-slate-200 pb-2">Cara Pembayaran</h4>
+                    <ul class="text-[11px] md:text-xs text-slate-600 space-y-2.5 list-decimal list-inside px-1">
+                        <li>Buka aplikasi Mobile Banking / Internet Banking / ATM.</li>
+                        <li>Pilih menu <strong class="text-slate-800">Transfer</strong> &gt; <strong class="text-slate-800">Virtual Account</strong>.</li>
+                        <li>Masukkan Nomor Rekening / VA yang tertera di atas.</li>
+                        <li>Pastikan nama penerima adalah <strong class="text-slate-800">PT LEODRA FINANSIAL</strong> dan nominal tagihan sesuai.</li>
+                        <li>Selesaikan transaksi dan simpan bukti pembayaran.</li>
+                    </ul>
+                </div>
+
+                <button onclick="confirmSubscriptionPayment(this)" class="w-full py-3.5 md:py-4 bg-black text-white hover:bg-gray-800 rounded-none font-bold text-[10px] md:text-xs uppercase tracking-widest transition-colors shadow-md flex justify-center items-center gap-2 group">
+                    <span>Cek Status Pembayaran</span> <i data-lucide="refresh-cw" class="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:rotate-180 transition-transform duration-500"></i>
+                </button>
+                <p class="text-[9px] md:text-[10px] text-center text-slate-400 mt-3 md:mt-4 leading-relaxed">Pembayaran akan dikonfirmasi otomatis dalam 1-5 menit setelah transfer berhasil.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. POP-UP HUBUNGI SALES (Apple Minimalist) -->
+    <div id="sales-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 bg-gray-900/70  transition-opacity duration-300 opacity-0">
+        <div class="bg-white w-full max-w-sm rounded-[2.5rem] shadow-2xl p-8 text-center relative transform scale-95 transition-transform duration-300" id="sales-modal-content">
+            <button onclick="closeSalesModal()" class="absolute top-5 right-5 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-600 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="w-20 h-20 bg-gray-50 border border-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-black"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </div>
+            
+            <h3 class="text-2xl font-semibold tracking-tight text-black mb-3">Tim Enterprise</h3>
+            <p class="text-sm text-gray-500 mb-8 leading-relaxed">
+                Diskusikan kebutuhan analitik khusus institusi Anda bersama spesialis kami.
+            </p>
+            
+            <a href="https://wa.me/6281234567890" target="_blank" class="w-full py-3.5 bg-black text-white hover:bg-gray-800 rounded-full font-semibold text-sm transition-transform active:scale-95 shadow-md flex justify-center items-center gap-2">
+                Mulai Percakapan
+            </a>
+            <button onclick="closeSalesModal()" class="w-full py-3 mt-2 text-gray-500 hover:text-black font-medium text-sm transition-colors">
+                Nanti Saja
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. POP-UP SYARAT & KETENTUAN (Clean Minimalist - 20 Poin) -->
+    <div id="tnc-modal" class="fixed inset-0 z-[150] hidden items-center justify-center p-4 sm:p-6 bg-gray-900/70  transition-opacity duration-300 opacity-0">
+        <div class="bg-white w-full max-w-2xl rounded-[2rem] shadow-2xl relative transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh] md:max-h-[85vh]" id="tnc-modal-content">
+            
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-5 md:px-8 md:py-6 border-b border-gray-100 shrink-0">
+                <h3 class="text-lg md:text-xl font-bold text-gray-900 flex items-center gap-2.5">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-[#14213d]"></i> Ketentuan Layanan
+                </h3>
+                <button onclick="closeTncModal()" class="w-8 h-8 bg-gray-50 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-500 transition-colors focus:outline-none shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <!-- Content Scrollable -->
+            <div class="p-6 md:p-8 overflow-y-auto flex-1">
+                <div class="space-y-5 text-[11px] md:text-xs leading-relaxed text-gray-600 text-left">
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-rose-50 text-rose-600 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">1</div>
+                        <p><strong class="text-gray-900">Kebijakan Non-Refundable:</strong> Pembayaran langganan yang sudah dibayarkan oleh pelanggan <strong>tidak bisa di-refund (dikembalikan) dengan alasan apapun.</strong> Seluruh transaksi bersifat final.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">2</div>
+                        <p><strong class="text-gray-900">Lisensi Single-User:</strong> Lisensi analitik yang dibeli bersifat untuk 1 (satu) akun individu. Dilarang keras membagikan kredensial login kepada pihak lain.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">3</div>
+                        <p><strong class="text-gray-900">Batasan Sistem Hukum:</strong> Penggunaan bot ilegal, eksploitasi celah sistem, atau manipulasi API pada layanan LEODRA akan menyebabkan akun diblokir secara permanen.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">4</div>
+                        <p><strong class="text-gray-900">Penolakan Risiko Finansial:</strong> Segala bentuk kerugian materi atau finansial akibat eksekusi di pasar trading sepenuhnya merupakan tanggung jawab pengguna. LEODRA adalah penyedia tool, bukan manajer investasi.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">5</div>
+                        <p><strong class="text-gray-900">Auto-Renewal (Perpanjangan Otomatis):</strong> Langganan Anda akan diperpanjang secara otomatis setiap bulan. Anda bisa membatalkannya kapan saja sebelum masa tenggang penagihan tiba.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">6</div>
+                        <p><strong class="text-gray-900">Jaminan Uptime:</strong> Kami berupaya memberikan SLA (Service Level Agreement) 99.9%. Namun, LEODRA tidak menjamin layanan bebas dari interupsi selama perbaikan server mendadak.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">7</div>
+                        <p><strong class="text-gray-900">Keamanan Data Sensitif:</strong> Pengguna wajib menjaga kerahasiaan kata sandi serta API Key MT4/MT5 Prop Firm yang disinkronkan ke dalam platform.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">8</div>
+                        <p><strong class="text-gray-900">Pembekuan Sepihak:</strong> Pihak Manajemen berhak menangguhkan atau menghapus akun tanpa kompensasi jika ditemukan indikasi penyalahgunaan layanan atau pencucian uang.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">9</div>
+                        <p><strong class="text-gray-900">Akurasi Data Live:</strong> Data feed market real-time disediakan "As Is" (sebagaimana adanya). Kami tidak bertanggung jawab atas latensi harga yang bersumber dari likuiditas bursa pusat.</p>
+                    </div>
+                    
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">10</div>
+                        <p><strong class="text-gray-900">Kepatuhan Prop Firm:</strong> Pengguna yang mengkoneksikan akun ke perusahaan Prop Firm bertanggung jawab secara pribadi untuk mematuhi aturan penarikan harian perusahaan bersangkutan.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">11</div>
+                        <p><strong class="text-gray-900">Penyesuaian Harga:</strong> Kami dapat sewaktu-waktu mengubah struktur harga berlangganan paket Business maupun Enterprise dengan memberikan pemberitahuan minimal 30 hari di dashboard pengguna.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">12</div>
+                        <p><strong class="text-gray-900">Kerahasiaan Portofolio:</strong> Kami mengenkripsi portofolio jurnal transaksi Anda. Data Anda tidak akan pernah dijual kepada pihak ketiga atau sekuritas manapun.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">13</div>
+                        <p><strong class="text-gray-900">Eror Broker Pihak Ketiga:</strong> Kerugian open posisi/stop loss yang terjadi karena slip (slippage) atau server crash pada MT4/MT5 Broker Anda berada di luar cakupan teknis LEODRA.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">14</div>
+                        <p><strong class="text-gray-900">Kode Etik Komunitas WhatsApp:</strong> Pengguna VIP yang tergabung dalam grup WhatsApp eksklusif LEODRA wajib menjaga kesopanan. Pelaku spammer/scammer akan di-kick permanen.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">15</div>
+                        <p><strong class="text-gray-900">Limitasi API:</strong> Sinkronisasi eksekusi otomatis dibatasi oleh rate-limit normal manusia untuk mencegah ban system oleh bursa trading terkait.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">16</div>
+                        <p><strong class="text-gray-900">Perbaikan Kesalahan (Bugs):</strong> Jika pengguna menemukan bug eksploit yang merugikan/menguntungkan sistem secara tidak wajar, pengguna dilarang memanfaatkannya dan wajib melaporkannya ke tim IT.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">17</div>
+                        <p><strong class="text-gray-900">Modifikasi Layanan:</strong> LEODRA berhak merubah, menambahkan, atau menghapus salah satu panel analitik kapan saja dengan dalih modernisasi fitur sistem.</p>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-5 h-5 rounded bg-gray-100 text-gray-700 font-bold flex items-center justify-center shrink-0 mt-0.5 text-[10px]">18</div>
+                        <p><strong class="text-gray-900">Persetujuan Terikat:</strong> Dengan menekan klik perpanjang lisensi atau memproses pembayaran ini, Anda secara sah di mata hukum telah terikat pada seluruh syarat dan ketentuan di atas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-5 md:px-8 md:py-6 border-t border-gray-100 shrink-0">
+                <button onclick="closeTncModal()" class="w-full py-3.5 bg-[#14213d] text-white hover:bg-black rounded-xl font-bold text-[11px] md:text-xs tracking-widest uppercase transition-colors shadow-md">
+                    Saya Mengerti & Setuju
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <!-- ▼▼▼ LOGIKA JAVASCRIPT GABUNGAN ▼▼▼ -->
+    <script>
+        // Init Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            if(window.lucide) window.lucide.createIcons();
+            updateHeaderTime();
+            setInterval(updateHeaderTime, 1000);
+            initSubscriptionData(); // Auto generate mock data if empty
+            loadUserData();
+            renderInvoices();
+        });
+
+        // Waktu & Tanggal
+        function updateHeaderTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(/\./g, ':');
+            const dateStr = now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+            const elClock = document.getElementById("headerRealTimeClock"); if (elClock) elClock.textContent = timeStr;
+            const elDate = document.getElementById("headerRealTimeDate"); if (elDate) elDate.textContent = dateStr;
+        }
+
+        // Toggle Mobile Menu
+        window.toggleMenu = function() {
+            const m = document.getElementById('mobile-menu');
+            const iconMenu = document.getElementById('icon-menu');
+            const iconClose = document.getElementById('icon-close');
+            
+            if(m) { 
+                m.classList.toggle('translate-x-full'); 
+                const isOpen = !m.classList.contains('translate-x-full');
+                document.body.style.overflow = isOpen ? 'hidden' : ''; 
+                
+                if(isOpen) {
+                    if(iconMenu) { iconMenu.classList.remove('scale-100', 'rotate-0', 'opacity-100'); iconMenu.classList.add('scale-0', 'rotate-90', 'opacity-0'); }
+                    if(iconClose) { iconClose.classList.remove('scale-0', '-rotate-90', 'opacity-0'); iconClose.classList.add('scale-100', 'rotate-0', 'opacity-100'); }
+                } else {
+                    if(iconClose) { iconClose.classList.remove('scale-100', 'rotate-0', 'opacity-100'); iconClose.classList.add('scale-0', '-rotate-90', 'opacity-0'); }
+                    if(iconMenu) { iconMenu.classList.remove('scale-0', 'rotate-90', 'opacity-0'); iconMenu.classList.add('scale-100', 'rotate-0', 'opacity-100'); }
+                }
+            }
+        }
+
+        // Toggle Desktop Sidebar
+        window.toggleSidebarCollapse = function() {
+            const sidebar = document.getElementById('desktop-sidebar');
+            const wrapper = document.getElementById('main-wrapper');
+            sidebar.classList.toggle('is-collapsed');
+            
+            if (sidebar.classList.contains('is-collapsed')) {
+                wrapper.classList.remove('md:ml-64', 'md:w-[calc(100%-16rem)]'); wrapper.classList.add('md:ml-[5.5rem]', 'md:w-[calc(100%-5.5rem)]');
+            } else {
+                wrapper.classList.add('md:ml-64', 'md:w-[calc(100%-16rem)]'); wrapper.classList.remove('md:ml-[5.5rem]', 'md:w-[calc(100%-5.5rem)]');
+            }
+        }
+
+        // Load Data Akun & Status Paket
+        function loadUserData() {
+            const userStr = localStorage.getItem("user");
+            const mobileAvatar = document.getElementById('mobile-user-avatar');
+            const desktopAvatar = document.getElementById('desktop-user-avatar');
+            const proTraderAvatar = document.getElementById('pro-trader-avatar');
+            const desktopUser = document.getElementById('desktop-user-info');
+            const mobileUserName = document.getElementById('mobile-user-name');
+            const mobileUserEmail = document.getElementById('mobile-user-email');
+            const mobileTime = document.getElementById('mobile-user-time');
+            
+            // Render Status Paket dari LocalStorage
+            let subs = JSON.parse(localStorage.getItem('leodra_subscription') || '{}');
+            if (!subs.plan) subs = { plan: "Basic", daysLeft: 0, expiry: "-" };
+            
+            const elPlanName = document.getElementById('active-plan-name');
+            const elPlanExpiry = document.getElementById('active-plan-expiry');
+            const elPlanDays = document.getElementById('active-plan-days');
+            
+            if (elPlanName) elPlanName.textContent = subs.plan;
+            if (elPlanExpiry) elPlanExpiry.textContent = subs.expiry;
+            if (elPlanDays) elPlanDays.textContent = subs.daysLeft + " Hari";
+
+            if(userStr) {
+                try {
+                    const u = JSON.parse(userStr); 
+                    const name = u.name || u.email || "User"; 
+                    const email = u.email || "";
+                    let regTime = u.timestamp || "Aktif";
+                    
+                    if(desktopUser) desktopUser.innerHTML = name;
+                    if(mobileUserName) mobileUserName.textContent = name;
+                    if(mobileUserEmail) mobileUserEmail.textContent = email;
+                    if(mobileTime) mobileTime.textContent = regTime;
+                    
+                    const avatarUrl = u.picture || u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0f172a&color=fff&bold=true`;
+                    if(mobileAvatar) mobileAvatar.src = avatarUrl;
+                    if(desktopAvatar) desktopAvatar.src = avatarUrl;
+                    if(proTraderAvatar) proTraderAvatar.src = avatarUrl;
+                    
+                } catch(e){}
+            } else {
+                if(desktopUser) { desktopUser.textContent = "Mode Tamu"; desktopUser.className = "text-sm font-light tracking-wide text-gray-900 leading-tight font-merriweather"; }
+                if(mobileUserName) mobileUserName.textContent = "Guest";
+                if(mobileUserEmail) mobileUserEmail.textContent = "Belum login";
+                if(mobileAvatar) mobileAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+                if(desktopAvatar) desktopAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+                if(proTraderAvatar) proTraderAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+            }
+        }
+        
+        function initSubscriptionData() {
+            if (!localStorage.getItem('leodra_subscription')) {
+                const initSubs = {
+                    plan: "Basic",
+                    expiry: "-",
+                    daysLeft: 0
+                };
+                localStorage.setItem('leodra_subscription', JSON.stringify(initSubs));
+            }
+            if (!localStorage.getItem('leodra_invoices')) {
+                const initInvoices = [
+                    { id: "INV-202601-011", date: "15 Jan 2026", period: "15 Jan 2026 - 15 Feb 2026", plan: "Basic", status: "selesai", amount: "Rp 0" }
+                ];
+                localStorage.setItem('leodra_invoices', JSON.stringify(initInvoices));
+            }
+            if (!localStorage.getItem('leodra_tickets')) {
+                localStorage.setItem('leodra_tickets', JSON.stringify([]));
+            }
+        }
+        
+        function renderInvoices() {
+            const tbody = document.getElementById('invoices-tbody');
+            if(!tbody) return;
+            const invoices = JSON.parse(localStorage.getItem('leodra_invoices') || '[]');
+            tbody.innerHTML = '';
+            
+            invoices.reverse().forEach((inv, index) => {
+                const num = String(index + 1).padStart(2, '0');
+                const isLunas = true; // Selalu lunas jika masuk riwayat
+                const isAktif = inv.status === 'aktif';
+                
+                const statusBadge = isAktif 
+                    ? `<span class="bg-blue-50 text-blue-600 border border-blue-100 text-[9px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider inline-flex items-center gap-1.5"><span class="w-1 h-1 bg-blue-500 rounded-full animate-pulse"></span>Aktif</span>`
+                    : `<span class="bg-slate-100 text-slate-500 border border-slate-200 text-[9px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider">Selesai</span>`;
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition-colors group';
+                tr.innerHTML = `
+                    <td class="py-4 px-6 text-slate-400 text-[11px] font-medium">${num}</td>
+                    <td class="py-4 px-6">
+                        <div class="font-mono text-[11px] font-bold text-slate-800 mb-0.5">${inv.id}</div>
+                        <div class="text-[10px] text-slate-500">${inv.date}</div>
+                    </td>
+                    <td class="py-4 px-6 font-mono text-[11px] text-slate-600">
+                        ${inv.period.replace('-', '<i data-lucide="arrow-right" class="w-3 h-3 inline mx-1 text-slate-300"></i>')}
+                    </td>
+                    <td class="py-4 px-6 font-bold text-slate-800 text-[11px]">${inv.plan}</td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[9px] px-2.5 py-1 rounded-md font-bold uppercase tracking-wider">Lunas</span>
+                            ${statusBadge}
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 font-mono font-bold text-slate-800 text-right">${inv.amount}</td>
+                    <td class="py-4 px-6 text-center">
+                        <button onclick="downloadInvoice('${inv.id}')" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors mx-auto" title="Unduh PDF">
+                            <i data-lucide="file-down" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            if(window.lucide) window.lucide.createIcons();
+        }
+
+        window.logout = function() {
+            if(confirm("Keluar dari sesi ini?")) { 
+                localStorage.removeItem("user"); 
+                localStorage.removeItem("token"); 
+                window.location.href='login.html'; 
+            }
+        }
+
+
+        // ---------------- TIMER & UTILS LOGIC ----------------
+        let countdownInterval;
+        
+        window.startPaymentCountdown = function() {
+            clearInterval(countdownInterval);
+            let time = 10 * 60; // 10 minutes in seconds
+            const timerEl = document.getElementById('payment-countdown');
+            
+            countdownInterval = setInterval(() => {
+                time--;
+                if (time < 0) {
+                    clearInterval(countdownInterval);
+                    timerEl.textContent = "WAKTU HABIS";
+                    return;
+                }
+                const h = Math.floor(time / 3600).toString().padStart(2, '0');
+                const m = Math.floor((time % 3600) / 60).toString().padStart(2, '0');
+                const s = (time % 60).toString().padStart(2, '0');
+                timerEl.textContent = h + ":" + m + ":" + s;
+            }, 1000);
+        }
+
+        window.copyToClipboard = function(elementId, label) {
+            let text = document.getElementById(elementId).textContent;
+            // Clean up Rp and dots if copying total
+            if (label === 'Nominal') {
+                text = text.replace('Rp', '').replace(/\./g, '').trim();
+            } else if (label === 'Nomor Rekening') {
+                text = text.replace(/\s/g, '').trim();
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showAppleToast(label + " tersalin!", 'success');
+            }).catch(err => {
+                console.error('Gagal menyalin text: ', err);
+            });
+        }
+
+
+        // ---------------- APPLE TOAST LOGIC ----------------
+        window.showAppleToast = function(message, type = 'error') {
+            const toast = document.getElementById('apple-toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            toastMsg.textContent = message;
+            
+            if (type === 'error') {
+                toastIcon.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i>';
+                toastIcon.className = 'w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center shrink-0';
+            } else if (type === 'success') {
+                toastIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>';
+                toastIcon.className = 'w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0';
+            } else {
+                toastIcon.innerHTML = '<i data-lucide="info" class="w-4 h-4 text-blue-500"></i>';
+                toastIcon.className = 'w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center shrink-0';
+            }
+            
+            lucide.createIcons();
+            
+            toast.classList.remove('-translate-y-10', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-10', 'opacity-0');
+            }, 3500);
+        }
+
+        // ---------------- MODAL & POP-UP LOGIC ----------------
+        
+        // Data Dinamis Paket Langganan
+        const packageData = {
+            business: {
+                name: "Paket Business",
+                price: "Rp 49.000",
+                subtotal: "Rp 49.000",
+                ppn: "Rp 5.390",
+                total: "Rp 54.390",
+                features: [
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Eksekusi Tanpa Batas.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Kebebasan penuh. Eksekusi tak terbatas di seluruh tabel rencana trading.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Sinkron.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Web dan ponsel Anda, menyatu tanpa jeda.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Koneksi instan.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Pasar bergerak, Anda langsung tahu.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Bebas bergerak.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Rencanakan di meja. Pantau dari saku.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Perisai pintar.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Pengunci rugi otomatis. Dana Anda selalu aman.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Jurnal yang indah.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Tinggalkan tabel kuno. Catat emosi trading Anda semudah mengirim pesan.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Profit murni.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Tanpa kejutan. Semua biaya tersembunyi dihitung otomatis sebelum Anda memulai.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Bola salju.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Target dan modal membesar sendiri, mengikuti pertumbuhan Anda secara otomatis.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Transparan.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Ungkap kualitas asli strategi Anda ke akar-akarnya. Tanpa ada yang ditutupi.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Melihat masa depan.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Kalkulator pintar. Proyeksikan kekayaan Anda hingga 10 tahun ke depan.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Kurva hidup.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Bukan sekadar angka. Lacak detak pergerakan saldo Anda dalam satu grafik.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Disiplin otomatis.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Batas harian tercapai? Sistem mengerem paksa emosi Anda di semua layar.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Satu ruang.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Akun riil dan prop-firm Anda. Kini tertata sempurna di satu tempat.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Tumbuh dalam diam.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Sistem investasi otomatis. Profit Anda menggandakan dirinya, bahkan saat Anda tidur.</span></div>", type: "check" },
+                    { text: "<div class=\"flex flex-col\"><span class=\"font-bold text-slate-800 lg:text-sm\">Berkelas.</span><span class=\"text-[8.5px] lg:text-[13px] text-slate-500 mt-0.5\">Ekspor PDF yang elegan. Pikat investor besar, langsung dari genggaman Anda.</span></div>", type: "check" }
+                ]
+            }
+        };
+
+        window.openPaymentModal = function(pkg = 'business') {
+            const modal = document.getElementById('payment-modal');
+            
+            // Render Data Dinamis Berdasarkan Paket
+            if(packageData[pkg]) {
+                const data = packageData[pkg];
+                document.getElementById('modal-pkg-name').textContent = data.name;
+                document.getElementById('modal-pkg-price').textContent = data.price;
+                document.getElementById('modal-subtotal').textContent = data.subtotal;
+                document.getElementById('modal-ppn').textContent = data.ppn;
+                document.getElementById('modal-total').textContent = data.total;
+                
+                // Update Tagihan Instruksi Transfer
+                const instrTotal = document.getElementById('instr-total');
+                if(instrTotal) instrTotal.textContent = data.total;
+
+                // Render List Fitur Dinamis
+                const featureList = document.getElementById('modal-pkg-features');
+                featureList.innerHTML = data.features.map(feat => `
+                    <li class="flex items-start gap-2 lg:gap-3 text-[10px] lg:text-sm text-gray-600 leading-relaxed">
+                        <i data-lucide="${feat.type === 'x' ? 'x-circle' : 'check-circle-2'}" class="w-3.5 h-3.5 lg:w-5 lg:h-5 ${feat.type === 'x' ? 'text-rose-500' : 'text-emerald-600'} shrink-0 mt-0.5"></i> 
+                        <span>${feat.text}</span>
+                    </li>
+                `).join('');
+                
+                // Re-render Ikon Lucide untuk HTML baru
+                if(window.lucide) window.lucide.createIcons();
+            }
+
+            if(modal) {
+                document.body.style.overflow = 'hidden';
+                modal.classList.remove('hidden'); 
+                modal.classList.add('flex'); // <-- FIX: Ditambahkan agar pop-up presisi di tengah layar
+                setTimeout(() => {
+                    modal.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    const content = modal.querySelector('.apple-content');
+                    if(content) {
+                        setTimeout(() => {
+                            content.classList.remove('translate-y-6', 'opacity-0');
+                        }, 150);
+                    }
+                }, 10);
+            }
+        }
+
+        window.closePaymentModal = function() {
+            const modal = document.getElementById('payment-modal');
+            if(modal) {
+                const content = modal.querySelector('.apple-content');
+                if(content) content.classList.add('translate-y-6', 'opacity-0');
+                
+                setTimeout(() => {
+                    modal.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex'); // <-- FIX: Membersihkan kelas flex
+                        
+                        // Perbaikan Bug Scroll: Cek secara aman apakah pop-up selanjutnya tidak terbuka
+                        const instrModal = document.getElementById('payment-instruction-modal');
+                        if (!instrModal || instrModal.classList.contains('pointer-events-none') || instrModal.classList.contains('hidden')) {
+                            document.body.style.overflow = ''; // Mengembalikan fungsi scroll halaman dengan bersih
+                        }
+                    }, 300); 
+                }, 100);
+            }
+        }
+
+        window.processSubscriptionPayment = function() {
+            const selectedMethodInput = document.querySelector('input[name="payment_method"]:checked');
+            if(!selectedMethodInput) {
+                showAppleToast("Silakan pilih metode pembayaran terlebih dahulu.", 'error');
+                return;
+            }
+            
+            const selectedMethod = selectedMethodInput.value;
+            closePaymentModal();
+
+            const instructionMethodName = document.getElementById('instr-method-name');
+            const instructionAccountNum = document.getElementById('instr-account-num');
+            const instructionAccountName = document.getElementById('instr-account-name');
+
+            // Generate Random Order ID
+            const orderIdStr = 'INV-' + Math.floor(Math.random() * 1000000000);
+            const orderIdEl = document.getElementById('instr-order-id');
+            if(orderIdEl) orderIdEl.textContent = 'Order ID: #' + orderIdStr;
+            
+            startPaymentCountdown();
+
+
+            if(instructionMethodName) instructionMethodName.textContent = selectedMethod;
+
+            if (selectedMethod.includes('E-Wallet')) {
+                if(instructionAccountNum) instructionAccountNum.textContent = "0812-3456-7890";
+                if(instructionAccountName) instructionAccountName.textContent = "LEODRA BUSINESS (QRIS)";
+            } else if (selectedMethod.includes('Virtual Account')) {
+                if(instructionAccountNum) instructionAccountNum.textContent = "8273 6619 2201";
+                if(instructionAccountName) instructionAccountName.textContent = "PT LEODRA FINANSIAL";
+            } else {
+                if(instructionAccountNum) instructionAccountNum.textContent = "Tunggu Gateway...";
+                if(instructionAccountName) instructionAccountName.textContent = "Penyedia Kartu Kredit";
+            }
+
+            setTimeout(() => {
+                openPaymentInstructionModal();
+            }, 350); 
+        }
+
+        window.openPaymentInstructionModal = function() {
+            const modal = document.getElementById('payment-instruction-modal');
+            if(modal) {
+                document.body.style.overflow = 'hidden';
+                modal.classList.remove('hidden'); 
+                modal.classList.add('flex'); // <-- FIX: Ditambahkan agar pop-up instruksi presisi di tengah
+                setTimeout(() => {
+                    modal.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    const content = modal.querySelector('.apple-content');
+                    if(content) {
+                        setTimeout(() => {
+                            content.classList.remove('translate-y-6', 'opacity-0');
+                        }, 150);
+                    }
+                }, 10);
+            }
+        }
+
+        window.closePaymentInstructionModal = function() {
+            const modal = document.getElementById('payment-instruction-modal');
+            if(modal) {
+                const content = modal.querySelector('.apple-content');
+                if(content) content.classList.add('translate-y-6', 'opacity-0');
+                
+                setTimeout(() => {
+                    modal.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex'); // <-- FIX: Membersihkan kelas flex
+                        document.body.style.overflow = ''; // Mengembalikan fungsi scroll halaman dengan bersih
+                    }, 300); 
+                }, 100);
+            }
+        }
+        
+        window.confirmSubscriptionPayment = function(btn) {
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 lg:w-5 lg:h-5 animate-spin"></i> Memvalidasi...`;
+            if(window.lucide) window.lucide.createIcons();
+            
+            setTimeout(() => {
+                btn.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5 lg:w-5 lg:h-5"></i> Pembayaran Berhasil`;
+                btn.classList.replace('bg-black', 'bg-emerald-600');
+                btn.classList.replace('hover:bg-gray-800', 'hover:bg-emerald-700');
+                if(window.lucide) window.lucide.createIcons();
+                
+                // SIMPAN DATA KE LOCALSTORAGE
+                const pkgName = document.getElementById('modal-pkg-name').textContent;
+                const totalAmt = document.getElementById('modal-total').textContent;
+                
+                const now = new Date();
+                const nextMonth = new Date(); nextMonth.setMonth(now.getMonth() + 1);
+                
+                const formatD = (d) => d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+                
+                let invoices = JSON.parse(localStorage.getItem('leodra_invoices') || '[]');
+                // Set semua invoice sebelumnya jadi 'selesai'
+                invoices.forEach(i => i.status = 'selesai');
+                
+                const newInvoice = {
+                    id: "INV-" + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + "-" + Math.floor(100+Math.random()*900),
+                    date: formatD(now),
+                    period: `${formatD(now)} - ${formatD(nextMonth)}`,
+                    plan: pkgName.replace('Paket ', ''),
+                    status: 'aktif',
+                    amount: totalAmt
+                };
+                invoices.push(newInvoice);
+                localStorage.setItem('leodra_invoices', JSON.stringify(invoices));
+                
+                const newSubs = {
+                    plan: pkgName.replace('Paket ', ''),
+                    expiry: formatD(nextMonth),
+                    daysLeft: 30
+                };
+                localStorage.setItem('leodra_subscription', JSON.stringify(newSubs));
+                
+                setTimeout(() => {
+                    closePaymentInstructionModal();
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = originalText;
+                        btn.classList.replace('bg-emerald-600', 'bg-black');
+                        btn.classList.replace('hover:bg-emerald-700', 'hover:bg-gray-800');
+                        if(window.lucide) window.lucide.createIcons();
+                        
+                        // Render Ulang Halaman
+                        loadUserData();
+                        renderInvoices();
+                        showAppleToast("Lisensi " + pkgName + " Anda telah aktif!", 'success');
+                    }, 500);
+
+                }, 1500);
+            }, 2000);
+        }
+
+        function openSalesModal() {
+            const modal = document.getElementById('sales-modal');
+            const content = document.getElementById('sales-modal-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSalesModal() {
+            const modal = document.getElementById('sales-modal');
+            const content = document.getElementById('sales-modal-content');
+            
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        // TNC Modal Logic
+        window.openTncModal = function(e) {
+            if(e) e.preventDefault();
+            const modal = document.getElementById('tnc-modal');
+            const content = document.getElementById('tnc-modal-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        window.closeTncModal = function() {
+            const modal = document.getElementById('tnc-modal');
+            const content = document.getElementById('tnc-modal-content');
+            
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+                // Tutup modal klik diluar area
+        window.onclick = function(event) {
+            const salesModal = document.getElementById('sales-modal');
+            const tncModal = document.getElementById('tnc-modal');
+            if (event.target === salesModal) { closeSalesModal(); }
+            if (event.target === tncModal) { closeTncModal(); }
+        }
+
+        // ==========================================
+        // LOGIKA EKSPOR INVOICE PDF
+        // ==========================================
+        window.downloadInvoice = function(invId) {
+            if (!window.jspdf) {
+                showAppleToast("Mesin PDF belum termuat sempurna, coba lagi.", 'error');
+                return;
+            }
+            const invoices = JSON.parse(localStorage.getItem('leodra_invoices') || '[]');
+            const inv = invoices.find(i => i.id === invId);
+            if(!inv) return;
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            
+            // Header
+            doc.setFillColor(20, 33, 61);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(24);
+            doc.setFont("helvetica", "bold");
+            doc.text("LEODRA", 14, 25);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("INVOICE PEMBAYARAN", 150, 25);
+
+            // Detail Perusahaan & User
+            doc.setTextColor(50, 50, 50);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "bold");
+            doc.text("Ditagihkan Kepada:", 14, 60);
+            doc.setFont("helvetica", "normal");
+            const userStr = localStorage.getItem("user");
+            let userName = "Pelanggan LEODRA";
+            if (userStr) {
+                try { userName = JSON.parse(userStr).name || "Pelanggan LEODRA"; } catch(e){}
+            }
+            doc.text(userName, 14, 66);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text("ID Invois:", 140, 60);
+            doc.setFont("helvetica", "normal");
+            doc.text(inv.id, 140, 66);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text("Tanggal Terbit:", 140, 74);
+            doc.setFont("helvetica", "normal");
+            doc.text(inv.date, 140, 80);
+
+            // Tabel Rincian
+            doc.autoTable({
+                startY: 100,
+                head: [['Deskripsi Layanan', 'Periode', 'Status', 'Nominal']],
+                body: [
+                    [`Langganan Paket ${inv.plan} (1 Bulan)`, inv.period, inv.status.toUpperCase(), inv.amount]
+                ],
+                theme: 'striped',
+                headStyles: { fillColor: [20, 33, 61], textColor: 255, fontStyle: 'bold' },
+                styles: { fontSize: 10, cellPadding: 4 }
+            });
+
+            // Footer
+            let finalY = doc.lastAutoTable.finalY + 20;
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text(`Total Lunas: ${inv.amount}`, 140, finalY);
+
+            doc.setFontSize(8);
+            doc.setFont("helvetica", "italic");
+            doc.text("Dokumen ini dicetak otomatis dan sah meskipun tanpa tanda tangan fisik.", 14, finalY + 40);
+
+            doc.save(`${inv.id}_LEODRA.pdf`);
+        }
+
+        window.downloadAllInvoices = function() {
+            if (!window.jspdf) {
+                showAppleToast("Mesin PDF belum termuat sempurna, coba lagi.", 'error');
+                return;
+            }
+            const invoices = JSON.parse(localStorage.getItem('leodra_invoices') || '[]');
+            if(invoices.length === 0) {
+                showAppleToast("Tidak ada riwayat invois untuk diunduh.", 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("Rekap Seluruh Invois LEODRA", 14, 20);
+            
+            const bodyData = invoices.map((inv, idx) => [
+                idx + 1, inv.id, inv.date, inv.plan, inv.status.toUpperCase(), inv.amount
+            ]);
+
+            doc.autoTable({
+                startY: 30,
+                head: [['No', 'ID Invois', 'Tanggal', 'Paket', 'Status', 'Nominal']],
+                body: bodyData,
+                theme: 'grid',
+                headStyles: { fillColor: [20, 33, 61] },
+                styles: { fontSize: 9 }
+            });
+
+            doc.save("Rekap_Invois_LEODRA.pdf");
+        }
+    </script>
+
+    <!-- Apple Style Toast Notification -->
+    <div id="apple-toast" class="fixed top-10 left-1/2 -translate-x-1/2 z-[999] transition-all duration-500 transform -translate-y-10 opacity-0 pointer-events-none flex items-center justify-center">
+        <div class="bg-white shadow-xl border border-slate-200 px-6 py-3.5 rounded-full flex items-center gap-3 max-w-sm w-full mx-4">
+            <div id="toast-icon" class="w-6 h-6 rounded-full flex items-center justify-center shrink-0"></div>
+            <p id="toast-message" class="text-sm font-medium text-slate-800 text-center flex-1"></p>
+        </div>
+    </div>
+
+</body>
+</html>
